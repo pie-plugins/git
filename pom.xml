@@ -5,9 +5,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>com.bwxor</groupId>
-    <artifactId>piejfx-git-plugin</artifactId>
+    <artifactId>git</artifactId>
     <version>1.0-SNAPSHOT</version>
-    <name>piejfx-git-plugin</name>
+    <name>git</name>
 
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
