@@ -1,0 +1,54 @@
+/*
+ * Diff row styling for the file diff window.
+ *
+ * Colours are semi-transparent tints rather than solid fills, so they sit on
+ * top of whatever background the active light or dark theme uses. Text colour
+ * comes from the theme's Modena variables, so it stays readable in both.
+ *
+ * Alpha values are the last number in each rgba(): lower means more transparent.
+ */
+
+/* Added line (right-hand side) */
+.list-view .list-cell.diff-added {
+    -fx-background-color: rgba(46, 160, 67, 0.15);
+    -fx-text-fill: -fx-text-background-color;
+}
+
+/* Removed line (left-hand side) */
+.list-view .list-cell.diff-removed {
+    -fx-background-color: rgba(218, 54, 51, 0.15);
+    -fx-text-fill: -fx-text-background-color;
+}
+
+/* Alignment placeholder where the other side has no matching line */
+.list-view .list-cell.diff-blank {
+    -fx-background-color: rgba(128, 128, 128, 0.06);
+    -fx-text-fill: -fx-text-background-color;
+}
+
+/*
+ * Selected rows: Modena paints selected cells with the selection colour and
+ * white text, which is unreadable on a light tint. Keep the tint underneath a
+ * translucent selection overlay and use the theme text colour.
+ */
+.list-view .list-cell.diff-added:selected {
+    -fx-background-color: rgba(56, 139, 253, 0.30), rgba(46, 160, 67, 0.15);
+    -fx-text-fill: -fx-text-background-color;
+}
+
+.list-view .list-cell.diff-removed:selected {
+    -fx-background-color: rgba(56, 139, 253, 0.30), rgba(218, 54, 51, 0.15);
+    -fx-text-fill: -fx-text-background-color;
+}
+
+.list-view .list-cell.diff-blank:selected {
+    -fx-background-color: rgba(56, 139, 253, 0.30), rgba(128, 128, 128, 0.06);
+    -fx-text-fill: -fx-text-background-color;
+}
+
+/* Keep the tint visible when the list has focus or the row is hovered */
+.list-view .list-cell.diff-added:hover,
+.list-view .list-cell.diff-removed:hover,
+.list-view .list-cell.diff-blank:hover {
+    -fx-background-insets: 0;
+}

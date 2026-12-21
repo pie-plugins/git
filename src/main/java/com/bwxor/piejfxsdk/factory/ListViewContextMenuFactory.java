@@ -1,7 +1,9 @@
 package com.bwxor.piejfxsdk.factory;
 
+import com.bwxor.piejfxsdk.service.GitWorkingDiffService;
 import com.bwxor.piejfxsdk.state.ServiceState;
 import com.bwxor.piejfxsdk.state.UIState;
+import javafx.beans.binding.Bindings;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.MenuItem;
 
@@ -23,6 +25,18 @@ public class ListViewContextMenuFactory {
             }
         });
         contextMenu.getItems().add(stageMenuItem);
+
+        var diffMenuItem = new MenuItem("Show Diff");
+        diffMenuItem.setOnAction(_ -> {
+            var selectedItem = uiState.getStagedListView().getSelectionModel().getSelectedItem();
+            if (selectedItem != null) {
+                new GitWorkingDiffService().showDiffAgainstHead((String) selectedItem, true);
+            }
+        });
+        diffMenuItem.disableProperty().bind(
+                Bindings.size(uiState.getStagedListView().getSelectionModel().getSelectedItems()).isNotEqualTo(1)
+        );
+        contextMenu.getItems().add(diffMenuItem);
 
         var rollbackMenuItem = new MenuItem("Rollback");
         rollbackMenuItem.setOnAction(_ -> {
@@ -54,6 +68,18 @@ public class ListViewContextMenuFactory {
             }
         });
         contextMenu.getItems().add(unstageMenuItem);
+
+        var diffMenuItem = new MenuItem("Show Diff");
+        diffMenuItem.setOnAction(_ -> {
+            var selectedItem = uiState.getUnstagedListView().getSelectionModel().getSelectedItem();
+            if (selectedItem != null) {
+                new GitWorkingDiffService().showDiffAgainstHead((String) selectedItem, false);
+            }
+        });
+        diffMenuItem.disableProperty().bind(
+                Bindings.size(uiState.getUnstagedListView().getSelectionModel().getSelectedItems()).isNotEqualTo(1)
+        );
+        contextMenu.getItems().add(diffMenuItem);
 
         var rollbackMenuItem = new MenuItem("Rollback");
         rollbackMenuItem.setOnAction(_ -> {

@@ -14,6 +14,8 @@ import javafx.stage.StageStyle;
 import java.io.IOException;
 
 public class GitFileDiffViewService {
+    private static final String DIFF_STYLESHEET = "styles/git-diff.css";
+
     public void showFileDiffWindow(String path, String oldLabel, String oldContent, String newLabel, String newContent) {
         ServiceState serviceState = ServiceState.instance;
         StylesheetState stylesheetState = StylesheetState.instance;
@@ -35,6 +37,8 @@ public class GitFileDiffViewService {
             stage.initModality(Modality.APPLICATION_MODAL);
             scene.setFill(Color.TRANSPARENT);
             scene.getStylesheets().add(stylesheetState.getDefaultStylesheetURL().toExternalForm());
+            // Diff row colours (diff-added / diff-removed / diff-blank); loaded after the theme so it can override list-cell styling.
+            scene.getStylesheets().add(serviceState.getResourceService().getResourceByName(DIFF_STYLESHEET).toExternalForm());
             controller.setWindowTitle("Diff — " + path);
             controller.setContents(oldLabel, oldContent, newLabel, newContent);
             stage.showAndWait();

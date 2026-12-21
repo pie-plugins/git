@@ -1,6 +1,5 @@
 # Changes
 
-- `src/main/java/com/bwxor/piejfxsdk/controller/impl/GitFileDiffViewController.java`: Replaced the plain text setters with `setContents(...)`, which computes a line-level LCS diff and shows removed lines in red (Before side), added lines in green (After side), and blank placeholders to keep both sides aligned. Falls back to unhighlighted content for very large files.
-- `src/main/resources/com/bwxor/piejfxsdk/views/git-file-diff-view.fxml`: Changed the Before/After panes from `TextArea` to `ListView` so each line can be colored.
-- `src/main/java/com/bwxor/piejfxsdk/service/GitFileDiffViewService.java`: Calls `setContents(...)` instead of the removed `setOldContent`/`setNewContent` methods.
-- `CHANGES.md`: This file.
+- `src/main/resources/com/bwxor/piejfxsdk/styles/git-diff.css` (new): Styles for `diff-added`, `diff-removed` and `diff-blank` rows using translucent tints so they work on both light and dark themes, with separate selected-row rules that keep text readable.
+- `src/main/resources/com/bwxor/piejfxsdk/styles/git-diff.css`: Lowered the tint alpha (added/removed 0.22 → 0.15, blank 0.10 → 0.06) so the row colours are more transparent.
+- `src/main/java/com/bwxor/piejfxsdk/service/GitFileDiffViewService.java`: Loads `styles/git-diff.css` into the diff window scene after the theme stylesheets.

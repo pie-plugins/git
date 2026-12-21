@@ -21,13 +21,13 @@
                         <Label fx:id="oldLabel" text="Before" styleClass="section-label">
                             <VBox.margin><Insets bottom="4.0" /></VBox.margin>
                         </Label>
-                        <ListView fx:id="oldContent" focusTraversable="false" styleClass="mono-area" VBox.vgrow="ALWAYS" maxHeight="1.7976931348623157E308" />
+                        <ListView fx:id="oldContent" styleClass="mono-area" VBox.vgrow="ALWAYS" maxHeight="1.7976931348623157E308" />
                     </VBox>
                     <VBox HBox.hgrow="ALWAYS">
                         <Label fx:id="newLabel" text="After" styleClass="section-label">
                             <VBox.margin><Insets bottom="4.0" /></VBox.margin>
                         </Label>
-                        <ListView fx:id="newContent" focusTraversable="false" styleClass="mono-area" VBox.vgrow="ALWAYS" maxHeight="1.7976931348623157E308" />
+                        <ListView fx:id="newContent" styleClass="mono-area" VBox.vgrow="ALWAYS" maxHeight="1.7976931348623157E308" />
                     </VBox>
                 </HBox>
             </AnchorPane>

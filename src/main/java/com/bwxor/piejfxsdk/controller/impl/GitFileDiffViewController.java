@@ -1,23 +1,36 @@
 package com.bwxor.piejfxsdk.controller.impl;
 
 import com.bwxor.piejfxsdk.controller.MovableViewController;
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
+import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SelectionMode;
+import javafx.scene.input.Clipboard;
+import javafx.scene.input.ClipboardContent;
 import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyCodeCombination;
+import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.stage.Stage;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class GitFileDiffViewController extends MovableViewController {
 
     private static final String FONT_STYLE = "-fx-font-family: 'Consolas', 'Menlo', monospace;";
-    private static final String REMOVED_STYLE = "-fx-background-color: #5c1f24; -fx-text-fill: #ffb4b4;";
-    private static final String ADDED_STYLE = "-fx-background-color: #1d4a2c; -fx-text-fill: #b4ffc8;";
-    private static final String BLANK_STYLE = "-fx-background-color: #2a2a2a;";
+
+    // Row colours come from the theme stylesheet (diff-added, diff-removed, diff-blank
+    // and their :selected states), so light and dark themes can each define their own.
+
+    // Ctrl+C on Windows/Linux, Cmd+C on macOS.
+    private static final KeyCombination COPY_SHORTCUT =
+            new KeyCodeCombination(KeyCode.C, KeyCombination.SHORTCUT_DOWN);
 
     // Above this many line pairs the LCS table gets too large; show the files without highlighting.
     private static final long MAX_DIFF_CELLS = 4_000_000L;
@@ -147,25 +160,77 @@ public class GitFileDiffViewController extends MovableViewController {
     }
 
     private static void populate(ListView<Line> view, List<Line> rows) {
-        view.setCellFactory(_ -> new ListCell<>() {
-            @Override
-            protected void updateItem(Line item, boolean empty) {
-                super.updateItem(item, empty);
-                if (empty || item == null) {
-                    setText(null);
-                    setStyle(FONT_STYLE);
-                    return;
-                }
-                setText(item.text().isEmpty() ? " " : item.text());
-                String colour = switch (item.kind()) {
-                    case ADDED -> ADDED_STYLE;
-                    case REMOVED -> REMOVED_STYLE;
-                    case BLANK -> BLANK_STYLE;
-                    case SAME -> "";
-                };
-                setStyle(FONT_STYLE + colour);
+        view.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
+        view.setCellFactory(_ -> new DiffCell());
+        view.getItems().setAll(rows);
+
+        view.setOnKeyPressed(event -> {
+            if (COPY_SHORTCUT.match(event)) {
+                copySelection(view);
+                event.consume();
             }
         });
-        view.getItems().setAll(rows);
+
+        MenuItem copyItem = new MenuItem("Copy");
+        copyItem.setAccelerator(COPY_SHORTCUT);
+        copyItem.setOnAction(_ -> copySelection(view));
+        copyItem.disableProperty().bind(Bindings.isEmpty(view.getSelectionModel().getSelectedIndices()));
+        view.setContextMenu(new ContextMenu(copyItem));
+    }
+
+    /**
+     * Copies the selected lines to the system clipboard in display order (top to bottom),
+     * regardless of the order in which they were selected. Blank alignment placeholders are skipped.
+     */
+    private static void copySelection(ListView<Line> view) {
+        List<Integer> indices = new ArrayList<>(view.getSelectionModel().getSelectedIndices());
+        if (indices.isEmpty()) {
+            return;
+        }
+        Collections.sort(indices);
+
+        StringBuilder text = new StringBuilder();
+        boolean first = true;
+        for (int index : indices) {
+            Line line = view.getItems().get(index);
+            if (line.kind() == Kind.BLANK) {
+                continue;
+            }
+            if (!first) {
+                text.append(System.lineSeparator());
+            }
+            text.append(line.text());
+            first = false;
+        }
+
+        ClipboardContent content = new ClipboardContent();
+        content.putString(text.toString());
+        Clipboard.getSystemClipboard().setContent(content);
+    }
+
+    /**
+     * Cell that tags diff rows with a style class. Colours and the selected state
+     * are defined in the theme stylesheet.
+     */
+    private static final class DiffCell extends ListCell<Line> {
+        @Override
+        protected void updateItem(Line item, boolean empty) {
+            super.updateItem(item, empty);
+            getStyleClass().removeAll("diff-added", "diff-removed", "diff-blank");
+            setStyle(FONT_STYLE);
+
+            if (empty || item == null) {
+                setText(null);
+                return;
+            }
+
+            setText(item.text().isEmpty() ? " " : item.text());
+            switch (item.kind()) {
+                case ADDED -> getStyleClass().add("diff-added");
+                case REMOVED -> getStyleClass().add("diff-removed");
+                case BLANK -> getStyleClass().add("diff-blank");
+                case SAME -> { }
+            }
+        }
     }
 }

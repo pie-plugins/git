@@ -93,12 +93,11 @@ public class TabFactory {
         UIState uiState = UIState.instance;
 
         ListView stagedListView = new ListView();
+        uiState.setStagedListView(stagedListView);
 
         stagedListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         stagedListView.setOnMouseClicked(e -> ListViewDoubleClickEventHandler.handle(e, stagedListView));
         stagedListView.setContextMenu(ListViewContextMenuFactory.createStagedListViewContextMenu());
-
-        uiState.setStagedListView(stagedListView);
 
         return stagedListView;
     }
@@ -119,11 +118,11 @@ public class TabFactory {
         UIState uiState = UIState.instance;
 
         ListView unstagedListView = new ListView();
+        uiState.setUnstagedListView(unstagedListView);
+
         unstagedListView.getSelectionModel().setSelectionMode(SelectionMode.MULTIPLE);
         unstagedListView.setOnMouseClicked(e -> ListViewDoubleClickEventHandler.handle(e, unstagedListView));
         unstagedListView.setContextMenu(ListViewContextMenuFactory.createUnstagedListViewContextMenu());
-
-        uiState.setUnstagedListView(unstagedListView);
 
         return unstagedListView;
     }
