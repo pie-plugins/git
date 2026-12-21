@@ -36,8 +36,7 @@ public class GitFileDiffViewService {
             scene.setFill(Color.TRANSPARENT);
             scene.getStylesheets().add(stylesheetState.getDefaultStylesheetURL().toExternalForm());
             controller.setWindowTitle("Diff — " + path);
-            controller.setOldContent(oldLabel, oldContent);
-            controller.setNewContent(newLabel, newContent);
+            controller.setContents(oldLabel, oldContent, newLabel, newContent);
             stage.showAndWait();
 
         } catch (IOException e) {
